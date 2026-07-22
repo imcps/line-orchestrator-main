@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check app tests ui
+      - name: Format check
+        run: ruff format --check app tests ui
+      - name: Type check
+        run: mypy app
+      - name: Tests with coverage floor
+        run: pytest -q --cov=app --cov-fail-under=85
+      - name: Migrations apply cleanly
+        run: alembic upgrade head
