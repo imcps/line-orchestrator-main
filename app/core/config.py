@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     # Real-time divisor: 1.0 = real time, 10.0 = 10x faster demo playback.
     sim_speed_factor: float = 1.0
 
+    # Mocked MES event stream (MesStreamSimulator): periodically reports
+    # random process completions / new vehicles entering the line, so the
+    # twin stays alive without manual API calls.
+    mes_stream_enabled: bool = True
+    mes_stream_interval_seconds: float = 5.0
+
 
 @lru_cache
 def get_settings() -> Settings:

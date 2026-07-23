@@ -129,6 +129,26 @@ twin (station/bay/queue) it landed at. Controlled via:
 | `ORCH_SIM_ENABLED` | `true` | Disabled automatically in tests (`create_app(enable_simulator=False)`) |
 | `ORCH_SIM_SPEED_FACTOR` | `1.0` | Real-time divisor; `10.0` = 10x faster demo playback |
 
+## Mocked MES event stream
+
+`MesStreamSimulator` (`app/simulation/mes_stream_simulator.py`) runs on its
+own background thread, ticking at a fixed real-time interval so the twin
+stays alive without manual API calls — each tick either spawns a new
+vehicle at the first station in the production flow, or reports a random
+in-flight vehicle's process completion (exactly what a real MES would push
+over an event stream). Every completion goes through the same
+`OrchestrationService.process_complete` path a real HTTP call would, so it
+exercises bay allocation, queue fallback, and the movement simulation
+exactly like manual testing did — this is what keeps vehicles moving
+without you doing anything. Expected business failures (twin conflicts,
+congestion) are caught and logged per-tick, not fatal to the loop.
+Controlled via:
+
+| Variable | Default | Notes |
+|---|---|---|
+| `ORCH_MES_STREAM_ENABLED` | `true` | Disabled automatically in tests (`create_app(enable_mes_stream=False)`) |
+| `ORCH_MES_STREAM_INTERVAL_SECONDS` | `5.0` | Real seconds between ticks |
+
 ## Milestone status
 
 - [x] M1 — Basic API: /vehicles, /stations, /missions (+ /health)

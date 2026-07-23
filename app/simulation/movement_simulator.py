@@ -20,7 +20,7 @@ import simpy.rt
 from sqlalchemy.orm import Session
 
 from app.domain.enums import VehicleStatus
-from app.integrations.avm import MockAvmClient
+from app.integrations.avm import SimulatedAvmClient
 from app.integrations.messaging import CommandQueue
 from app.repositories.bays import BayRepository
 from app.repositories.events import EventRepository
@@ -176,8 +176,18 @@ class MovementSimulator:
         queues = QueueRepository(db)
         stations = StationRepository(db)
         events = TwinEventService(EventRepository(db))
+        # SimulatedAvmClient (not MockAvmClient): if depart() -> release_and_
+        # drain() creates a new mission for a redispatched queued vehicle,
+        # that mission must enqueue a movement command too, or the
+        # redispatched vehicle would sit at READY forever, never driven.
         mission_service = MissionService(
-            missions_repo, vehicles, stations, MockAvmClient(), events, bays, queues
+            missions_repo,
+            vehicles,
+            stations,
+            SimulatedAvmClient(self._commands),
+            events,
+            bays,
+            queues,
         )
         allocation = AllocationService(bays, queues, vehicles, mission_service, events)
         return MovementService(

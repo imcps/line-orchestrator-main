@@ -17,45 +17,72 @@ from app.domain.exceptions import (
     NotFoundError,
 )
 from app.integrations.messaging import InMemoryCommandQueue
+from app.simulation.mes_stream_simulator import MesStreamSimulator
 from app.simulation.movement_simulator import MovementSimulator
 
 
 def _make_lifespan(
-    enabled: bool, speed_factor: float
+    sim_enabled: bool,
+    speed_factor: float,
+    mes_stream_enabled: bool,
+    mes_stream_interval: float,
 ) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-        simulator: MovementSimulator | None = None
-        if enabled:
-            simulator = MovementSimulator(
+        movement_simulator: MovementSimulator | None = None
+        mes_stream: MesStreamSimulator | None = None
+        if sim_enabled:
+            movement_simulator = MovementSimulator(
                 app.state.command_queue, SessionLocal, speed_factor=speed_factor
             )
-            simulator.start()
-            app.state.movement_simulator = simulator
+            movement_simulator.start()
+            app.state.movement_simulator = movement_simulator
+        if mes_stream_enabled:
+            mes_stream = MesStreamSimulator(
+                app.state.command_queue,
+                SessionLocal,
+                interval_seconds=mes_stream_interval,
+            )
+            mes_stream.start()
+            app.state.mes_stream_simulator = mes_stream
         yield
-        if simulator is not None:
-            simulator.stop()
+        if movement_simulator is not None:
+            movement_simulator.stop()
+        if mes_stream is not None:
+            mes_stream.stop()
 
     return lifespan
 
 
-def create_app(enable_simulator: bool | None = None) -> FastAPI:
+def create_app(
+    enable_simulator: bool | None = None, enable_mes_stream: bool | None = None
+) -> FastAPI:
     """Build the FastAPI app with routes and domain-error mapping.
 
     Schema is owned by Alembic (`alembic upgrade head`), not the app.
 
-    enable_simulator overrides ORCH_SIM_ENABLED — tests pass False so no
-    HTTP-level test ever depends on real wall-clock timing.
+    enable_simulator/enable_mes_stream override ORCH_SIM_ENABLED/
+    ORCH_MES_STREAM_ENABLED — tests pass False for both so no HTTP-level
+    test ever depends on real wall-clock timing or background-generated
+    data.
     """
     settings = get_settings()
     logging.basicConfig(level=settings.log_level)
     simulator_enabled = (
         settings.sim_enabled if enable_simulator is None else enable_simulator
     )
+    mes_stream_enabled = (
+        settings.mes_stream_enabled if enable_mes_stream is None else enable_mes_stream
+    )
 
     app = FastAPI(
         title=settings.app_name,
-        lifespan=_make_lifespan(simulator_enabled, settings.sim_speed_factor),
+        lifespan=_make_lifespan(
+            simulator_enabled,
+            settings.sim_speed_factor,
+            mes_stream_enabled,
+            settings.mes_stream_interval_seconds,
+        ),
     )
     # Single shared mock-SQS queue for this app instance: the producer is a
     # request thread (SimulatedAvmClient.send_mission), the consumer is the

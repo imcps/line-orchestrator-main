@@ -388,3 +388,108 @@ class TestMovementSimulatorEndToEnd:
             assert vehicle.destination is None
         finally:
             db3.close()
+
+
+class TestMovementSimulatorDrainRedispatch:
+    def test_redispatched_queued_vehicle_is_actually_driven(self) -> None:
+        """Regression test: release_and_drain() creates a new mission for
+        the drained vehicle from *inside* the simulator's own background
+        thread. That mission must enqueue a real movement command
+        (SimulatedAvmClient, not MockAvmClient) or the drained vehicle
+        would sit at READY forever, never physically driven into the
+        freed bay."""
+        _engine, session_factory = _fresh_engine_and_sessionmaker()
+        db = session_factory()
+        try:
+            events = TwinEventService(EventRepository(db))
+            stations = StationRepository(db)
+            vehicles = VehicleRepository(db)
+            bays = BayRepository(db)
+            queues = QueueRepository(db)
+            missions_repo = MissionRepository(db)
+            station_service = StationService(stations)
+            vehicle_service = VehicleService(vehicles, events)
+            bay_service = BayService(bays, stations)
+            queue_service = QueueService(queues, stations)
+            mission_service = MissionService(
+                missions_repo, vehicles, stations, MockAvmClient(), events, bays, queues
+            )
+            allocation = AllocationService(
+                bays, queues, vehicles, mission_service, events
+            )
+
+            station_service.register(
+                StationCreate(station_name="VAL", x_coordinate=100.0, y_coordinate=0.0)
+            )
+            station_service.register(
+                StationCreate(
+                    station_name="WATER_TEST", x_coordinate=200.0, y_coordinate=0.0
+                )
+            )
+            bay_service.register(BayCreate(bay_name="VAL_01", station_name="VAL"))
+            queue_service.register(
+                QueueCreate(queue_name="Q_VAL", station_name="VAL", capacity=2)
+            )
+
+            vehicle_service.register(
+                VehicleCreate(vin="CAR001", current_location="VAL")
+            )
+            allocation.reserve("CAR001", "VAL")  # occupies VAL_01
+
+            vehicle_service.register(
+                VehicleCreate(vin="CAR002", current_location="VAL")
+            )
+            queued = vehicles.get_by_vin("CAR002")
+            assert queued is not None
+            queued.status = VehicleStatus.WAITING
+            queued.queued_at = datetime.now(UTC)
+            vehicles.save(queued)
+            q = queues.get_by_name("Q_VAL")
+            assert q is not None
+            q.current_count = 1
+            queues.save(q)
+
+            # CAR001 departs VAL for WATER_TEST — this is what triggers
+            # release_and_drain() inside the simulator's own thread.
+            mission = mission_service.create(
+                MissionCreate(
+                    vehicle_vin="CAR001", source="VAL", destination="WATER_TEST"
+                )
+            )
+            db.commit()
+            mission_id = mission.mission_id
+        finally:
+            db.close()
+
+        queue = InMemoryCommandQueue()
+        simulator = MovementSimulator(queue, session_factory, speed_factor=500.0)
+        simulator.start()
+        try:
+            queue.send({"vin": "CAR001", "mission_id": mission_id})
+
+            drained_status = None
+            for _ in range(40):
+                time.sleep(0.1)
+                db2 = session_factory()
+                try:
+                    car2 = VehicleRepository(db2).get_by_vin("CAR002")
+                    assert car2 is not None
+                    if car2.status in (VehicleStatus.PROCESSING, VehicleStatus.FAULTED):
+                        drained_status = car2.status
+                        break
+                finally:
+                    db2.close()
+        finally:
+            simulator.stop()
+
+        assert drained_status == VehicleStatus.PROCESSING
+        db3 = session_factory()
+        try:
+            car2 = VehicleRepository(db3).get_by_vin("CAR002")
+            assert car2 is not None
+            assert car2.current_location == "VAL"
+            bay = BayRepository(db3).get_by_name("VAL_01")
+            assert bay is not None
+            assert bay.occupied_vehicle_vin == "CAR002"
+        finally:
+            db3.close()

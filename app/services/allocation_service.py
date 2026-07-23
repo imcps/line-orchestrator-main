@@ -94,16 +94,16 @@ class AllocationService:
         occupied_vehicle_vin alone isn't enough to identify "the bay being
         left": a bay a vehicle was just reserved into (for a mission it
         hasn't arrived at yet) also carries occupied_vehicle_vin == vin.
-        Only a bay whose station matches the vehicle's *current* location
-        is one it's actually standing in and about to leave.
+        Comparing station names isn't enough either — a same-station
+        queue-to-bay handoff has the vehicle's current_location already
+        matching the bay's station *before* arrival, since queues and bays
+        share a station name. The one reliable signal is the vehicle's own
+        active mission: if its destination still targets this exact bay,
+        it hasn't arrived, so the bay isn't being left yet.
         """
         vehicle = self._vehicles.get_by_vin(vin)
         bay = self._bays.get_by_occupied_vehicle(vin)
-        if (
-            vehicle is None
-            or bay is None
-            or bay.station_name != vehicle.current_location
-        ):
+        if vehicle is None or bay is None or vehicle.destination == bay.bay_name:
             return
         station_name = bay.station_name
         bay.occupied_vehicle_vin = None
