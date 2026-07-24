@@ -7,7 +7,7 @@ twin-consistency guards) applies identically from here.
 
 import os
 import time
-from typing import Any
+from typing import Any, Dict, List, Optional, Tuple
 
 import altair as alt
 import httpx
@@ -42,14 +42,14 @@ def _client() -> httpx.Client:
     return httpx.Client(base_url=API_URL, timeout=5.0)
 
 
-def fetch(path: str, params: dict[str, Any] | None = None) -> Any:
+def fetch(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
     with _client() as client:
         resp = client.get(path, params=params)
         resp.raise_for_status()
         return resp.json()
 
 
-def post(path: str, payload: dict[str, Any]) -> tuple[bool, Any]:
+def post(path: str, payload: Dict[str, Any]) -> Tuple[bool, Any]:
     """POST to the API; returns (ok, body). 4xx detail is surfaced, not raised."""
     with _client() as client:
         resp = client.post(path, json=payload)
@@ -65,7 +65,7 @@ def flash(ok: bool, body: Any, success_msg: str) -> None:
 
 
 def factory_floor_chart(
-    stations: list[dict[str, Any]], vehicles: list[dict[str, Any]]
+    stations: List[Dict[str, Any]], vehicles: List[Dict[str, Any]]
 ) -> alt.LayerChart:
     """Live scatter of station layout + vehicle positions — this is what
     lets you *see* the SimPy movement simulation: refresh (or turn on

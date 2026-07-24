@@ -1,5 +1,7 @@
 """Bay repository (data access, no business logic)."""
 
+from typing import List, Optional
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,13 +22,13 @@ class BayRepository:
         self._db.flush()
         return bay
 
-    def get_by_name(self, bay_name: str) -> BayModel | None:
+    def get_by_name(self, bay_name: str) -> Optional[BayModel]:
         return self._db.scalar(select(BayModel).where(BayModel.bay_name == bay_name))
 
-    def list_all(self) -> list[BayModel]:
+    def list_all(self) -> List[BayModel]:
         return list(self._db.scalars(select(BayModel)).all())
 
-    def list_by_station(self, station_name: str) -> list[BayModel]:
+    def list_by_station(self, station_name: str) -> List[BayModel]:
         return list(
             self._db.scalars(
                 select(BayModel).where(BayModel.station_name == station_name)
@@ -50,7 +52,7 @@ class BayRepository:
             is not None
         )
 
-    def find_and_lock_free_bay(self, station_name: str) -> BayModel | None:
+    def find_and_lock_free_bay(self, station_name: str) -> Optional[BayModel]:
         """Claim one free bay at the station, or None if all are busy.
 
         FOR UPDATE SKIP LOCKED: any free bay will do, so a concurrent
@@ -70,7 +72,7 @@ class BayRepository:
         )
         return self._db.scalar(stmt)
 
-    def get_by_occupied_vehicle(self, vin: str) -> BayModel | None:
+    def get_by_occupied_vehicle(self, vin: str) -> Optional[BayModel]:
         return self._db.scalar(
             select(BayModel).where(BayModel.occupied_vehicle_vin == vin)
         )

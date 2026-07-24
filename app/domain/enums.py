@@ -1,9 +1,12 @@
 """Domain enumerations for the line orchestration platform."""
 
-from enum import StrEnum
+# StrEnum is Python 3.11+; str+Enum mixin is the standard pre-3.11 backport
+# and behaves identically here since every call site uses .value explicitly
+# rather than relying on str(member) (Python 3.8 target).
+from enum import Enum
 
 
-class VehicleStatus(StrEnum):
+class VehicleStatus(str, Enum):
     """Lifecycle states of a production vehicle on the line."""
 
     WAITING = "WAITING"
@@ -14,7 +17,7 @@ class VehicleStatus(StrEnum):
     FAULTED = "FAULTED"
 
 
-class StationStatus(StrEnum):
+class StationStatus(str, Enum):
     """Operational states of a process station."""
 
     ACTIVE = "ACTIVE"
@@ -22,7 +25,7 @@ class StationStatus(StrEnum):
     FAULTED = "FAULTED"
 
 
-class BayStatus(StrEnum):
+class BayStatus(str, Enum):
     """Occupancy state of a single processing bay.
 
     A simple flip owned by AllocationService, not a multi-step workflow —
@@ -34,7 +37,7 @@ class BayStatus(StrEnum):
     OUT_OF_SERVICE = "OUT_OF_SERVICE"
 
 
-class MissionStatus(StrEnum):
+class MissionStatus(str, Enum):
     """Lifecycle states of an AV movement mission."""
 
     CREATED = "CREATED"

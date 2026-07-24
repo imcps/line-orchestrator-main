@@ -4,7 +4,9 @@ MES is the source of truth for production processes; this static flow is the
 mock-MES default used until Milestone 6 (MES integration) replaces it.
 """
 
-PRODUCTION_FLOW: tuple[str, ...] = (
+from typing import FrozenSet, Optional, Tuple
+
+PRODUCTION_FLOW: Tuple[str, ...] = (
     "FA3",
     "RIGS",
     "VAL",
@@ -15,7 +17,7 @@ PRODUCTION_FLOW: tuple[str, ...] = (
     "DISPATCH",
 )
 
-ADDITIONAL_LOCATIONS: frozenset[str] = frozenset(
+ADDITIONAL_LOCATIONS: FrozenSet[str] = frozenset(
     {
         "DSS",
         "AUDIT_NO_TOUCH",
@@ -32,7 +34,7 @@ ADDITIONAL_LOCATIONS: frozenset[str] = frozenset(
 )
 
 
-def next_station(current: str) -> str | None:
+def next_station(current: str) -> Optional[str]:
     """Return the next station in the main production flow.
 
     Returns None when the station is the end of the flow (DISPATCH) or is an

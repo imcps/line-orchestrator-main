@@ -1,7 +1,7 @@
 """Twin event log service."""
 
 import logging
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 from app.db.models import TwinEventModel
 from app.integrations.messaging import EventPublisher
@@ -18,7 +18,7 @@ class TwinEventService:
     """
 
     def __init__(
-        self, events: EventRepository, publisher: EventPublisher | None = None
+        self, events: EventRepository, publisher: Optional[EventPublisher] = None
     ) -> None:
         self._events = events
         self._publisher = publisher
@@ -28,7 +28,7 @@ class TwinEventService:
         entity_type: str,
         entity_id: str,
         event_type: str,
-        detail: dict[str, Any] | None = None,
+        detail: Optional[Dict[str, Any]] = None,
     ) -> TwinEventModel:
         """Append one event to the log and mirror it to EventBridge."""
         event = TwinEventModel(
@@ -47,7 +47,7 @@ class TwinEventService:
         return created
 
     def history(
-        self, entity_id: str | None = None, limit: int = 100
-    ) -> list[TwinEventModel]:
+        self, entity_id: Optional[str] = None, limit: int = 100
+    ) -> List[TwinEventModel]:
         """Newest-first event history, optionally for one entity."""
         return self._events.list(entity_id=entity_id, limit=limit)

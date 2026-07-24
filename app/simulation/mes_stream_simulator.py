@@ -12,7 +12,7 @@ import logging
 import random
 import threading
 import uuid
-from collections.abc import Callable
+from typing import Callable, Optional
 
 from sqlalchemy.orm import Session
 
@@ -59,8 +59,8 @@ class MesStreamSimulator:
         self._commands = command_queue
         self._session_factory = session_factory
         self._interval = interval_seconds
-        self._stop_event: threading.Event | None = None
-        self._thread: threading.Thread | None = None
+        self._stop_event: Optional[threading.Event] = None
+        self._thread: Optional[threading.Thread] = None
 
     def start(self) -> None:
         """Spawn the background thread."""

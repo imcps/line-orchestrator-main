@@ -6,7 +6,7 @@ services.
 """
 
 import logging
-from typing import Protocol
+from typing import Dict, Protocol, Union
 
 from app.domain.enums import MissionStatus
 from app.integrations.messaging import CommandQueue
@@ -27,7 +27,7 @@ class AvmClient(Protocol):
         """Current status of a mission as the AVM system sees it."""
         ...
 
-    def vehicle_status(self, vin: str) -> dict[str, float | str]:
+    def vehicle_status(self, vin: str) -> Dict[str, Union[float, str]]:
         """Live pose/telemetry for a vehicle (x, y, speed, heading)."""
         ...
 
@@ -49,7 +49,7 @@ class MockAvmClient:
     def mission_status(self, mission_id: str) -> MissionStatus:
         return MissionStatus.ASSIGNED
 
-    def vehicle_status(self, vin: str) -> dict[str, float | str]:
+    def vehicle_status(self, vin: str) -> Dict[str, Union[float, str]]:
         return {"vin": vin, "x": 0.0, "y": 0.0, "speed": 0.0, "heading": 0.0}
 
 
@@ -81,7 +81,7 @@ class SimulatedAvmClient:
         # writes it directly. This stub exists to satisfy the Protocol.
         return MissionStatus.ASSIGNED
 
-    def vehicle_status(self, vin: str) -> dict[str, float | str]:
+    def vehicle_status(self, vin: str) -> Dict[str, Union[float, str]]:
         # The DB is authoritative for vehicle telemetry; MovementSimulator
         # writes it directly. This stub exists to satisfy the Protocol.
         return {"vin": vin, "x": 0.0, "y": 0.0, "speed": 0.0, "heading": 0.0}

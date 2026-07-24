@@ -1,5 +1,7 @@
 """Mission repository (data access, no business logic)."""
 
+from typing import List, Optional
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -19,12 +21,12 @@ class MissionRepository:
         self._db.flush()
         return mission
 
-    def get_by_mission_id(self, mission_id: str) -> MissionModel | None:
+    def get_by_mission_id(self, mission_id: str) -> Optional[MissionModel]:
         return self._db.scalar(
             select(MissionModel).where(MissionModel.mission_id == mission_id)
         )
 
-    def list_all(self) -> list[MissionModel]:
+    def list_all(self) -> List[MissionModel]:
         return list(self._db.scalars(select(MissionModel)).all())
 
     def save(self, mission: MissionModel) -> MissionModel:

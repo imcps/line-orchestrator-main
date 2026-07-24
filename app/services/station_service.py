@@ -1,6 +1,7 @@
 """Station business logic."""
 
 import logging
+from typing import List
 
 from sqlalchemy.exc import IntegrityError
 
@@ -47,6 +48,6 @@ class StationService:
             raise NotFoundError(f"Station {station_name!r} not found")
         return station
 
-    def list_all(self) -> list[StationModel]:
+    def list_all(self) -> List[StationModel]:
         """All registered stations."""
         return self._stations.list_all()

@@ -1,5 +1,7 @@
 """Vehicle repository (data access, no business logic)."""
 
+from typing import List, Optional
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,10 +22,10 @@ class VehicleRepository:
         self._db.flush()
         return vehicle
 
-    def get_by_vin(self, vin: str) -> VehicleModel | None:
+    def get_by_vin(self, vin: str) -> Optional[VehicleModel]:
         return self._db.scalar(select(VehicleModel).where(VehicleModel.vin == vin))
 
-    def list_all(self) -> list[VehicleModel]:
+    def list_all(self) -> List[VehicleModel]:
         return list(self._db.scalars(select(VehicleModel)).all())
 
     def save(self, vehicle: VehicleModel) -> VehicleModel:
@@ -31,7 +33,7 @@ class VehicleRepository:
         self._db.flush()
         return vehicle
 
-    def oldest_waiting_at(self, station_name: str) -> VehicleModel | None:
+    def oldest_waiting_at(self, station_name: str) -> Optional[VehicleModel]:
         """The longest-queued vehicle waiting at this station, if any.
 
         queued_at IS NOT NULL disambiguates "genuinely queued" from any

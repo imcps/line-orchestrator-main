@@ -13,8 +13,7 @@ teleporting the instant a mission is created.
 import logging
 import math
 import threading
-from collections.abc import Callable, Generator
-from typing import Any
+from typing import Any, Callable, Dict, Generator, Optional, Tuple
 
 import simpy.rt
 from sqlalchemy.orm import Session
@@ -58,8 +57,8 @@ class MovementSimulator:
         self._speed_factor = speed_factor
         self._poll_interval = poll_interval
         self._dispatch_delay = dispatch_delay
-        self._stop_event: threading.Event | None = None
-        self._thread: threading.Thread | None = None
+        self._stop_event: Optional[threading.Event] = None
+        self._thread: Optional[threading.Thread] = None
 
     def start(self) -> None:
         """Spawn the background thread running the SimPy environment."""
@@ -93,7 +92,7 @@ class MovementSimulator:
                 env.process(self._handle_command(env, message))
 
     def _handle_command(
-        self, env: simpy.rt.RealtimeEnvironment, message: dict[str, Any]
+        self, env: simpy.rt.RealtimeEnvironment, message: Dict[str, Any]
     ) -> Generator[simpy.Event, None, None]:
         vin = message["vin"]
         mission_id = message["mission_id"]
@@ -153,7 +152,7 @@ class MovementSimulator:
 
     def _resolve_destination_coords(
         self, db: Session, destination: str
-    ) -> tuple[float, float]:
+    ) -> Tuple[float, float]:
         """Destination may be a bay, a queue, or (legacy) a station name
         directly — resolve to the coordinates of the station that owns it."""
         stations = StationRepository(db)

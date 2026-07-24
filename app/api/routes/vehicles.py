@@ -1,5 +1,7 @@
 """Vehicle endpoints. Routes are thin: validation + delegation only."""
 
+from typing import List
+
 from fastapi import APIRouter, status
 
 from app.api.dependencies import VehicleServiceDep
@@ -14,8 +16,8 @@ def create_vehicle(payload: VehicleCreate, service: VehicleServiceDep) -> Vehicl
     return VehicleRead.model_validate(service.register(payload))
 
 
-@router.get("", response_model=list[VehicleRead])
-def list_vehicles(service: VehicleServiceDep) -> list[VehicleRead]:
+@router.get("", response_model=List[VehicleRead])
+def list_vehicles(service: VehicleServiceDep) -> List[VehicleRead]:
     """List all tracked vehicles."""
     return [VehicleRead.model_validate(v) for v in service.list_all()]
 

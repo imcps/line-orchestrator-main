@@ -1,5 +1,7 @@
 """Pydantic schemas for process-completion orchestration (API contracts)."""
 
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -13,8 +15,8 @@ class ProcessCompleteRequest(BaseModel):
 class ProcessCompleteResponse(BaseModel):
     """Routing decision for the vehicle."""
 
-    next_station: str | None
+    next_station: Optional[str]
     mission_created: bool
-    mission_id: str | None = None
-    allocated_bay: str | None = None
-    allocated_queue: str | None = None
+    mission_id: Optional[str] = None
+    allocated_bay: Optional[str] = None
+    allocated_queue: Optional[str] = None

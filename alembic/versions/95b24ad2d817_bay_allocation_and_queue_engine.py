@@ -6,16 +6,16 @@ Create Date: 2026-07-22 12:36:09.572683
 
 """
 
-from collections.abc import Sequence
+from typing import Optional, Sequence, Union
 
 import sqlalchemy as sa
 
 from alembic import op
 
 revision: str = "95b24ad2d817"
-down_revision: str | None = "697b146ebe95"
-branch_labels: str | Sequence[str] | None = None
-depends_on: str | Sequence[str] | None = None
+down_revision: Optional[str] = "697b146ebe95"
+branch_labels: Optional[Union[str, Sequence[str]]] = None
+depends_on: Optional[Union[str, Sequence[str]]] = None
 
 
 def upgrade() -> None:

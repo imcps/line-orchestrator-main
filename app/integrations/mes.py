@@ -6,7 +6,7 @@ MockMesClient without touching services.
 """
 
 import logging
-from typing import Protocol
+from typing import Optional, Protocol
 
 from app.domain import flow
 
@@ -20,7 +20,7 @@ class MesClient(Protocol):
         """Notify MES that a vehicle finished a process step."""
         ...
 
-    def next_process(self, vin: str, station: str) -> str | None:
+    def next_process(self, vin: str, station: str) -> Optional[str]:
         """Next station for the vehicle; None when the flow is finished."""
         ...
 
@@ -35,7 +35,7 @@ class MockMesClient:
     def vehicle_completed_process(self, vin: str, station: str) -> None:
         logger.info("[mock-mes] %s completed process at %s", vin, station)
 
-    def next_process(self, vin: str, station: str) -> str | None:
+    def next_process(self, vin: str, station: str) -> Optional[str]:
         return flow.next_station(station)
 
     def quality_result(self, vin: str) -> str:

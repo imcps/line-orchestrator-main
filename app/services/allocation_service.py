@@ -8,7 +8,7 @@ these milestones existed.
 
 import logging
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Optional
 
 from app.domain.enums import BayStatus
 from app.domain.exceptions import InvalidOperationError
@@ -27,7 +27,7 @@ class AllocationResult:
     """Outcome of reserving space for a vehicle at a destination station."""
 
     kind: Literal["bay", "queue", "none"]
-    target: str | None
+    target: Optional[str]
 
 
 class AllocationService:

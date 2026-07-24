@@ -9,7 +9,7 @@ messages for commands).
 import logging
 import threading
 from collections import deque
-from typing import Any, Protocol
+from typing import Any, Deque, Dict, List, Protocol
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 class EventPublisher(Protocol):
     """What the twin event log needs from EventBridge — nothing more."""
 
-    def publish(self, detail_type: str, detail: dict[str, Any]) -> None:
+    def publish(self, detail_type: str, detail: Dict[str, Any]) -> None:
         """Publish one event, mirroring EventBridge's PutEvents shape."""
         ...
 
@@ -27,9 +27,9 @@ class InMemoryEventPublisher:
     introspection/tests. Stand-in until a real boto3 client replaces it."""
 
     def __init__(self) -> None:
-        self.published: list[dict[str, Any]] = []
+        self.published: List[Dict[str, Any]] = []
 
-    def publish(self, detail_type: str, detail: dict[str, Any]) -> None:
+    def publish(self, detail_type: str, detail: Dict[str, Any]) -> None:
         entry = {"detail_type": detail_type, "detail": detail}
         self.published.append(entry)
         logger.info("[mock-eventbridge] %s %s", detail_type, detail)
@@ -38,11 +38,11 @@ class InMemoryEventPublisher:
 class CommandQueue(Protocol):
     """What the AVM boundary needs from SQS — nothing more."""
 
-    def send(self, message: dict[str, Any]) -> None:
+    def send(self, message: Dict[str, Any]) -> None:
         """Enqueue one movement command."""
         ...
 
-    def receive(self, max_messages: int = 1) -> list[dict[str, Any]]:
+    def receive(self, max_messages: int = 1) -> List[Dict[str, Any]]:
         """Dequeue up to max_messages commands."""
         ...
 
@@ -62,14 +62,14 @@ class InMemoryCommandQueue:
     """
 
     def __init__(self) -> None:
-        self._queue: deque[dict[str, Any]] = deque()
+        self._queue: Deque[Dict[str, Any]] = deque()
         self._lock = threading.Lock()
 
-    def send(self, message: dict[str, Any]) -> None:
+    def send(self, message: Dict[str, Any]) -> None:
         with self._lock:
             self._queue.append(message)
 
-    def receive(self, max_messages: int = 1) -> list[dict[str, Any]]:
+    def receive(self, max_messages: int = 1) -> List[Dict[str, Any]]:
         with self._lock:
             return [
                 self._queue.popleft()

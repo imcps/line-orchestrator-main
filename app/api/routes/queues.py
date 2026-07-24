@@ -1,5 +1,7 @@
 """Queue endpoints. Routes are thin: validation + delegation only."""
 
+from typing import List
+
 from fastapi import APIRouter, status
 
 from app.api.dependencies import QueueServiceDep
@@ -14,7 +16,7 @@ def create_queue(payload: QueueCreate, service: QueueServiceDep) -> QueueRead:
     return QueueRead.model_validate(service.register(payload))
 
 
-@router.get("", response_model=list[QueueRead])
-def list_queues(service: QueueServiceDep) -> list[QueueRead]:
+@router.get("", response_model=List[QueueRead])
+def list_queues(service: QueueServiceDep) -> List[QueueRead]:
     """List all queues."""
     return [QueueRead.model_validate(q) for q in service.list_all()]

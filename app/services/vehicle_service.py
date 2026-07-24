@@ -1,6 +1,7 @@
 """Vehicle business logic."""
 
 import logging
+from typing import List
 
 from sqlalchemy.exc import IntegrityError
 
@@ -57,6 +58,6 @@ class VehicleService:
             raise NotFoundError(f"Vehicle {vin!r} not found")
         return vehicle
 
-    def list_all(self) -> list[VehicleModel]:
+    def list_all(self) -> List[VehicleModel]:
         """All vehicles currently tracked by the Digital Twin."""
         return self._vehicles.list_all()

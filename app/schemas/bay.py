@@ -1,5 +1,7 @@
 """Pydantic schemas for bays (API contracts)."""
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.enums import BayStatus
@@ -21,4 +23,4 @@ class BayRead(BaseModel):
     bay_name: str
     station_name: str
     status: BayStatus
-    occupied_vehicle_vin: str | None
+    occupied_vehicle_vin: Optional[str]

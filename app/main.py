@@ -1,8 +1,8 @@
 """Application factory for the Line Orchestrator & Digital Twin API."""
 
 import logging
-from collections.abc import AsyncGenerator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from contextlib import asynccontextmanager
+from typing import AsyncContextManager, AsyncGenerator, Callable, Dict, Optional
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
@@ -26,11 +26,11 @@ def _make_lifespan(
     speed_factor: float,
     mes_stream_enabled: bool,
     mes_stream_interval: float,
-) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
+) -> Callable[[FastAPI], AsyncContextManager[None]]:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-        movement_simulator: MovementSimulator | None = None
-        mes_stream: MesStreamSimulator | None = None
+        movement_simulator: Optional[MovementSimulator] = None
+        mes_stream: Optional[MesStreamSimulator] = None
         if sim_enabled:
             movement_simulator = MovementSimulator(
                 app.state.command_queue, SessionLocal, speed_factor=speed_factor
@@ -55,7 +55,7 @@ def _make_lifespan(
 
 
 def create_app(
-    enable_simulator: bool | None = None, enable_mes_stream: bool | None = None
+    enable_simulator: Optional[bool] = None, enable_mes_stream: Optional[bool] = None
 ) -> FastAPI:
     """Build the FastAPI app with routes and domain-error mapping.
 
@@ -98,7 +98,7 @@ def create_app(
     app.include_router(process.router)
     app.include_router(events.router)
 
-    def _handler(status_code: int, message: str | None = None):
+    def _handler(status_code: int, message: Optional[str] = None):
         async def handle(request: Request, exc: Exception) -> JSONResponse:
             return JSONResponse(
                 status_code=status_code,
@@ -110,7 +110,7 @@ def create_app(
     app.add_exception_handler(NotFoundError, _handler(status.HTTP_404_NOT_FOUND))
     app.add_exception_handler(DuplicateError, _handler(status.HTTP_409_CONFLICT))
     app.add_exception_handler(
-        InvalidOperationError, _handler(status.HTTP_422_UNPROCESSABLE_CONTENT)
+        InvalidOperationError, _handler(status.HTTP_422_UNPROCESSABLE_ENTITY)
     )
     # Optimistic lock violation: another writer updated the row first.
     app.add_exception_handler(
@@ -122,7 +122,7 @@ def create_app(
     )
 
     @app.get("/health", tags=["ops"])
-    def health() -> dict[str, str]:
+    def health() -> Dict[str, str]:
         return {"status": "ok"}
 
     return app

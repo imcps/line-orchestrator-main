@@ -1,5 +1,7 @@
 """Bay endpoints. Routes are thin: validation + delegation only."""
 
+from typing import List
+
 from fastapi import APIRouter, status
 
 from app.api.dependencies import BayServiceDep
@@ -14,7 +16,7 @@ def create_bay(payload: BayCreate, service: BayServiceDep) -> BayRead:
     return BayRead.model_validate(service.register(payload))
 
 
-@router.get("", response_model=list[BayRead])
-def list_bays(service: BayServiceDep) -> list[BayRead]:
+@router.get("", response_model=List[BayRead])
+def list_bays(service: BayServiceDep) -> List[BayRead]:
     """List all bays."""
     return [BayRead.model_validate(b) for b in service.list_all()]

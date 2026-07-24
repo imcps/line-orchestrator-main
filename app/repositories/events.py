@@ -1,5 +1,7 @@
 """Twin event repository (data access, no business logic)."""
 
+from typing import List, Optional
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,8 +22,8 @@ class EventRepository:
         return event
 
     def list(
-        self, entity_id: str | None = None, limit: int = 100
-    ) -> list[TwinEventModel]:
+        self, entity_id: Optional[str] = None, limit: int = 100
+    ) -> List[TwinEventModel]:
         stmt = select(TwinEventModel).order_by(TwinEventModel.id.desc()).limit(limit)
         if entity_id is not None:
             stmt = stmt.where(TwinEventModel.entity_id == entity_id)

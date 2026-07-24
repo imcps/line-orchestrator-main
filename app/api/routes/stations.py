@@ -1,5 +1,7 @@
 """Station endpoints. Routes are thin: validation + delegation only."""
 
+from typing import List
+
 from fastapi import APIRouter, status
 
 from app.api.dependencies import StationServiceDep
@@ -14,7 +16,7 @@ def create_station(payload: StationCreate, service: StationServiceDep) -> Statio
     return StationRead.model_validate(service.register(payload))
 
 
-@router.get("", response_model=list[StationRead])
-def list_stations(service: StationServiceDep) -> list[StationRead]:
+@router.get("", response_model=List[StationRead])
+def list_stations(service: StationServiceDep) -> List[StationRead]:
     """List all stations."""
     return [StationRead.model_validate(s) for s in service.list_all()]

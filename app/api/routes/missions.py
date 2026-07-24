@@ -1,5 +1,7 @@
 """Mission endpoints. Routes are thin: validation + delegation only."""
 
+from typing import List
+
 from fastapi import APIRouter, status
 
 from app.api.dependencies import MissionServiceDep
@@ -14,8 +16,8 @@ def create_mission(payload: MissionCreate, service: MissionServiceDep) -> Missio
     return MissionRead.model_validate(service.create(payload))
 
 
-@router.get("", response_model=list[MissionRead])
-def list_missions(service: MissionServiceDep) -> list[MissionRead]:
+@router.get("", response_model=List[MissionRead])
+def list_missions(service: MissionServiceDep) -> List[MissionRead]:
     """List all missions."""
     return [MissionRead.model_validate(m) for m in service.list_all()]
 

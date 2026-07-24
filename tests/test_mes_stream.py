@@ -1,6 +1,8 @@
 """Tests for MesStreamSimulator: the mocked MES event stream that spawns
 new vehicles and reports random process completions at a fixed interval."""
 
+from typing import Tuple
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -21,7 +23,7 @@ from app.services.vehicle_service import VehicleService
 from app.simulation.mes_stream_simulator import MesStreamSimulator
 
 
-def _fresh_engine_and_sessionmaker() -> tuple[object, sessionmaker]:
+def _fresh_engine_and_sessionmaker() -> Tuple[object, sessionmaker]:
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )

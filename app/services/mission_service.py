@@ -7,6 +7,7 @@ the movement *request* and keeps the twin consistent.
 
 import logging
 import uuid
+from typing import List
 
 from app.db.models import MissionModel
 from app.domain.enums import MissionStatus, VehicleStatus
@@ -139,6 +140,6 @@ class MissionService:
             raise NotFoundError(f"Mission {mission_id!r} not found")
         return mission
 
-    def list_all(self) -> list[MissionModel]:
+    def list_all(self) -> List[MissionModel]:
         """All missions."""
         return self._missions.list_all()

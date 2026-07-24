@@ -1,6 +1,6 @@
 """Shared test fixtures: in-memory SQLite DB and API client."""
 
-from collections.abc import Generator
+from typing import Generator
 
 import pytest
 from fastapi.testclient import TestClient

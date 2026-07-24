@@ -1,9 +1,11 @@
 """Dependency injection wiring for the API layer (composition root)."""
 
-from typing import Annotated
-
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
+
+# Annotated is Python 3.9+; typing_extensions backports it identically for
+# 3.8 and re-exports the stdlib version on newer Pythons (Python 3.8 target).
+from typing_extensions import Annotated
 
 from app.db.session import get_db
 from app.integrations.avm import AvmClient, SimulatedAvmClient

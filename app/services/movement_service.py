@@ -6,7 +6,7 @@ own DB session, and tests call it directly with zero timing involved.
 """
 
 import logging
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from app.domain.enums import MissionStatus, VehicleStatus
 from app.domain.exceptions import NotFoundError
@@ -108,14 +108,14 @@ class MovementService:
         vehicle.destination = None
         vehicle.mission_id = None
         vehicle.queued_at = (
-            datetime.now(UTC)
+            datetime.now(timezone.utc)
             if new_status is VehicleStatus.WAITING and queue is not None
             else None
         )
         self._vehicles.save(vehicle)
 
         mission.status = MissionStatus.COMPLETED
-        mission.completed_at = datetime.now(UTC)
+        mission.completed_at = datetime.now(timezone.utc)
         self._missions.save(mission)
 
         self._events.record(

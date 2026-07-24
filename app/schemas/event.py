@@ -1,7 +1,7 @@
 """Pydantic schemas for twin events (API contracts)."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict
 
@@ -16,4 +16,4 @@ class EventRead(BaseModel):
     entity_type: str
     entity_id: str
     event_type: str
-    detail: dict[str, Any] | None
+    detail: Optional[Dict[str, Any]]

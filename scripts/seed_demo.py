@@ -11,7 +11,8 @@ Usage:
     .venv/bin/python -m scripts.seed_demo
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from typing import Dict
 
 from app.db.models import (
     BayModel,
@@ -49,7 +50,7 @@ def seed() -> None:
 
     db = SessionLocal()
     try:
-        stations: dict[str, StationModel] = {}
+        stations: Dict[str, StationModel] = {}
         for i, name in enumerate(PRODUCTION_FLOW):
             station = StationModel(
                 station_name=name,
@@ -62,7 +63,7 @@ def seed() -> None:
             stations[name] = station
         db.flush()
 
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         for vin, idx, status, offset, mission_status in FLEET:
             current = PRODUCTION_FLOW[idx]
             nxt = PRODUCTION_FLOW[idx + 1] if idx + 1 < len(PRODUCTION_FLOW) else None

@@ -3,7 +3,8 @@ thin end-to-end MovementSimulator smoke test (real background thread, very
 fast speed factor, bounded wait)."""
 
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+from typing import Tuple
 
 import pytest
 import simpy
@@ -160,7 +161,7 @@ class TestMovementServiceDepart:
         queued = vehicles.get_by_vin("CAR002")
         assert queued is not None
         queued.status = VehicleStatus.WAITING
-        queued.queued_at = datetime.now(UTC)
+        queued.queued_at = datetime.now(timezone.utc)
         vehicles.save(queued)
         queue = QueueRepository(db_session).get_by_name("QA")
         assert queue is not None
@@ -262,7 +263,7 @@ class TestMovementServiceArrive:
             movement_service.arrive("GHOST", "MSN-NOPE")
 
 
-def _fresh_engine_and_sessionmaker() -> tuple[object, sessionmaker]:
+def _fresh_engine_and_sessionmaker() -> Tuple[object, sessionmaker]:
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
@@ -442,7 +443,7 @@ class TestMovementSimulatorDrainRedispatch:
             queued = vehicles.get_by_vin("CAR002")
             assert queued is not None
             queued.status = VehicleStatus.WAITING
-            queued.queued_at = datetime.now(UTC)
+            queued.queued_at = datetime.now(timezone.utc)
             vehicles.save(queued)
             q = queues.get_by_name("Q_VAL")
             assert q is not None

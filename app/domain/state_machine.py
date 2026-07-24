@@ -5,10 +5,12 @@ disagrees with the physical line, every downstream decision is wrong. All
 status mutations must pass through these guards.
 """
 
+from typing import Dict, FrozenSet
+
 from app.domain.enums import MissionStatus, VehicleStatus
 from app.domain.exceptions import InvalidTransitionError
 
-VEHICLE_TRANSITIONS: dict[VehicleStatus, frozenset[VehicleStatus]] = {
+VEHICLE_TRANSITIONS: Dict[VehicleStatus, FrozenSet[VehicleStatus]] = {
     VehicleStatus.WAITING: frozenset(
         {
             VehicleStatus.READY,
@@ -35,7 +37,7 @@ VEHICLE_TRANSITIONS: dict[VehicleStatus, frozenset[VehicleStatus]] = {
     VehicleStatus.FAULTED: frozenset({VehicleStatus.WAITING}),
 }
 
-MISSION_TRANSITIONS: dict[MissionStatus, frozenset[MissionStatus]] = {
+MISSION_TRANSITIONS: Dict[MissionStatus, FrozenSet[MissionStatus]] = {
     MissionStatus.CREATED: frozenset({MissionStatus.ASSIGNED, MissionStatus.FAILED}),
     MissionStatus.ASSIGNED: frozenset({MissionStatus.MOVING, MissionStatus.FAILED}),
     MissionStatus.MOVING: frozenset({MissionStatus.COMPLETED, MissionStatus.FAILED}),

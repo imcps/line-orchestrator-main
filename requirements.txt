@@ -6,3 +6,4 @@ pydantic-settings>=2.3
 psycopg2-binary>=2.9
 alembic>=1.13
 simpy>=4.1
+typing_extensions>=4.0

@@ -2,11 +2,11 @@
 name = "line-orchestrator"
 version = "0.1.0"
 description = "Digital Twin and orchestration platform for automotive production-line autonomous vehicle movement"
-requires-python = ">=3.12"
+requires-python = ">=3.8"
 
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py38"
 
 [tool.ruff.lint]
 select = [
@@ -22,7 +22,7 @@ select = [
 testpaths = ["tests"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.8"
 check_untyped_defs = true
 warn_unused_ignores = true
 ignore_missing_imports = true

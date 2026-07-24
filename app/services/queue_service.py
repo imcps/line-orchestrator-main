@@ -1,6 +1,7 @@
 """Queue business logic."""
 
 import logging
+from typing import List
 
 from sqlalchemy.exc import IntegrityError
 
@@ -58,6 +59,6 @@ class QueueService:
             raise NotFoundError(f"Queue {queue_name!r} not found")
         return queue
 
-    def list_all(self) -> list[QueueModel]:
+    def list_all(self) -> List[QueueModel]:
         """All registered queues."""
         return self._queues.list_all()

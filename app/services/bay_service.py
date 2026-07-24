@@ -1,6 +1,7 @@
 """Bay business logic."""
 
 import logging
+from typing import List
 
 from sqlalchemy.exc import IntegrityError
 
@@ -43,6 +44,6 @@ class BayService:
             raise NotFoundError(f"Bay {bay_name!r} not found")
         return bay
 
-    def list_all(self) -> list[BayModel]:
+    def list_all(self) -> List[BayModel]:
         """All registered bays."""
         return self._bays.list_all()

@@ -1,7 +1,7 @@
 """Unit tests for Milestone 3 (Bay Allocation Engine) and Milestone 4
 (Queue Engine): BayService, QueueService, AllocationService."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy.orm import Session
@@ -274,7 +274,7 @@ class TestAllocationServiceReleaseAndDrain:
         vehicles = VehicleRepository(db_session)
         vehicle_service.register(VehicleCreate(vin="CAR001", current_location="VAL"))
         allocation_service.reserve("CAR001", "VAL")  # occupies VAL_01
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         self._queue_vehicle_at(
             vehicle_service, vehicles, "CAR002", now - timedelta(seconds=10)
         )

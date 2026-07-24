@@ -1,6 +1,7 @@
 """Pydantic schemas for missions (API contracts)."""
 
 from datetime import datetime
+from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,4 +27,4 @@ class MissionRead(BaseModel):
     destination: str
     status: MissionStatus
     created_at: datetime
-    completed_at: datetime | None
+    completed_at: Optional[datetime]

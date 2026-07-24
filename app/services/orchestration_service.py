@@ -7,6 +7,7 @@ MesClient protocol; the twin is verified before any decision is made.
 
 import logging
 from dataclasses import dataclass
+from typing import Optional
 
 from app.domain.enums import VehicleStatus
 from app.domain.exceptions import InvalidOperationError, NotFoundError
@@ -26,11 +27,11 @@ logger = logging.getLogger(__name__)
 class ProcessCompleteResult:
     """Outcome of a process-completion decision."""
 
-    next_station: str | None
+    next_station: Optional[str]
     mission_created: bool
-    mission_id: str | None
-    allocated_bay: str | None = None
-    allocated_queue: str | None = None
+    mission_id: Optional[str]
+    allocated_bay: Optional[str] = None
+    allocated_queue: Optional[str] = None
 
 
 class OrchestrationService:
